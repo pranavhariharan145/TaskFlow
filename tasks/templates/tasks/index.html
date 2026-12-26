@@ -5,41 +5,389 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TaskFlow</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; color: #111; }
-    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0b0d10;
+      color: #f3f4f6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Pixelated drifting clouds canvas */
+    #cloud-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+    }
+
+    /* Faint concentric arcs like the reference */
+    .arcs {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 60%, transparent 24%, rgba(255,255,255,0.03) 24.2%, transparent 24.5%),
+        radial-gradient(circle at 50% 60%, transparent 38%, rgba(255,255,255,0.025) 38.2%, transparent 38.5%);
+    }
+
+    /* Top brand bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #f3f4f6;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: #1f242b;
+      border: 1px solid #30363d;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+    }
+
+    /* Auth view centered */
+    #auth-view {
+      position: relative;
+      z-index: 5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, rgba(28, 33, 40, 0.88) 0%, rgba(17, 20, 24, 0.94) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 2.25rem 2rem 2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .icon-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 1.25rem;
+      border-radius: 14px;
+      background: #1e232a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      color: #f3f4f6;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .auth-card h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+
+    .auth-sub {
+      color: #9ca3af;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 0.75rem;
+    }
+
+    .input-group .lead-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7280;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.78rem 2.5rem 0.78rem 2.5rem;
+      border-radius: 10px;
+      border: 1px solid #2d333b;
+      background: #0d1014;
+      color: #f3f4f6;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-group input:focus {
+      border-color: #a5d0ff;
+    }
+
+    .input-group input::placeholder {
+      color: #6b7280;
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #6b7280;
+      cursor: pointer;
+      padding: 0.2rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .toggle-pw:hover { color: #d1d5db; }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.82rem;
+      border-radius: 10px;
+      border: none;
+      background: #a5d0ff;
+      color: #0b1118;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-submit:hover { background: #badaff; }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 0.82rem;
+      cursor: pointer;
+      margin-top: 0.65rem;
+    }
+
+    .btn-link:hover { color: #f3f4f6; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.35rem 0 1.1rem;
+      color: #6b7280;
+      font-size: 0.78rem;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      border-bottom: 1px dashed #2d333b;
+    }
+
+    .social-row {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .btn-social {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.7rem;
+      border-radius: 10px;
+      border: 1px solid #2d333b;
+      background: #14181e;
+      color: #f3f4f6;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-social:hover {
+      background: #1e242c;
+      border-color: #444c56;
+    }
+
+    #auth-error {
+      color: #f87171;
+      font-size: 0.82rem;
+      margin-top: 0.75rem;
+      min-height: 1.1em;
+    }
+
+    /* Dashboard App View (Dark Theme) */
+    #app-view {
+      position: relative;
+      z-index: 5;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 5.5rem 1.25rem 3rem;
+    }
+
+    .card {
+      background: rgba(20, 24, 30, 0.92);
+      border: 1px solid #262c34;
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.85rem;
+      color: #e5e7eb;
+    }
+
     .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-    input, select, button { padding: 0.5rem; border-radius: 6px; border: 1px solid #ccc; }
-    button { cursor: pointer; background: #111; color: #fff; border: none; }
-    button.secondary { background: #eee; color: #111; }
-    .task { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #eee; }
-    .done { text-decoration: line-through; color: #888; }
-    .hidden { display: none; }
+
+    #app-view input, #app-view select {
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #2d333b;
+      background: #0d1014;
+      color: #f3f4f6;
+      font-size: 0.9rem;
+    }
+
+    #app-view button {
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: none;
+      background: #a5d0ff;
+      color: #0b1118;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    #app-view button.secondary {
+      background: #1e242c;
+      color: #e5e7eb;
+      border: 1px solid #2d333b;
+    }
+
+    .task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #22272e;
+    }
+
+    .task:last-child { border-bottom: none; }
+    .task small { color: #9ca3af; }
+    .done { text-decoration: line-through; color: #6b7280; }
+    .app-link { color: #a5d0ff; text-decoration: none; font-size: 0.9rem; margin-right: 0.5rem; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <h1>TaskFlow</h1>
+  <canvas id="cloud-canvas"></canvas>
+  <div class="arcs"></div>
+
+  <div class="topbar">
+    <a href="{% url 'landing' %}" class="brand">
+      <span class="brand-icon">T</span>
+      <span>TaskFlow</span>
+    </a>
+  </div>
 
   <!-- Auth Section -->
-  <div id="auth-view" class="card">
-    <h3>Sign In / Register</h3>
-    <div class="row">
-      <input id="auth-user" placeholder="Username" />
-      <input id="auth-pass" type="password" placeholder="Password" />
-      <button onclick="login()">Login</button>
-      <button class="secondary" onclick="register()">Register</button>
-      <a href="/accounts/google/login/">
-        <button type="button" class="secondary">Continue with Google</button>
-      </a>
+  <div id="auth-view">
+    <div class="auth-card">
+      <div class="icon-badge">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+          <polyline points="10 17 15 12 10 7"/>
+          <line x1="15" y1="12" x2="3" y2="12"/>
+        </svg>
+      </div>
+
+      <h1>Sign in to TaskFlow</h1>
+      <p class="auth-sub">Organize your projects, prioritize what matters, and track progress in one workspace.</p>
+
+      <div class="input-group">
+        <span class="lead-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        </span>
+        <input id="auth-user" placeholder="Username" autocomplete="username" />
+      </div>
+
+      <div class="input-group">
+        <span class="lead-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <input id="auth-pass" type="password" placeholder="Password" autocomplete="current-password" />
+        <button type="button" class="toggle-pw" onclick="togglePassword()" aria-label="Toggle password">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+
+      <button class="btn-submit" onclick="login()">Get Started</button>
+      <button type="button" class="btn-link" onclick="register()">Need an account? Register</button>
+
+      <p id="auth-error"></p>
+
+      <div class="divider">Or sign in with</div>
+
+      <div class="social-row">
+        <a href="/accounts/google/login/" class="btn-social">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/>
+            <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </a>
+      </div>
     </div>
-    <p id="auth-error" style="color:crimson;"></p>
   </div>
 
   <!-- App Section -->
   <div id="app-view" class="hidden">
     <div class="row" style="justify-content:space-between; margin-bottom:1rem;">
-      <span>Logged in</span>
+      <span style="color:#9ca3af; font-size:0.9rem;">Workspace</span>
       <div>
-        <a href="/api/docs/" target="_blank">API Docs</a>
+        <a href="/api/docs/" target="_blank" class="app-link">API Docs</a>
         <button class="secondary" onclick="logout()">Logout</button>
       </div>
     </div>
@@ -47,7 +395,7 @@
     <div class="card">
       <h3>New Project</h3>
       <div class="row">
-        <input id="project-name" placeholder="Project name" />
+        <input id="project-name" placeholder="Project name" style="flex:1;" />
         <button onclick="createProject()">Add Project</button>
       </div>
     </div>
@@ -67,8 +415,8 @@
     </div>
 
     <div class="card">
-      <div class="row" style="justify-content:space-between;">
-        <h3>Tasks</h3>
+      <div class="row" style="justify-content:space-between; margin-bottom:0.5rem;">
+        <h3 style="margin:0;">Tasks</h3>
         <select id="filter-status" onchange="loadTasks(1)">
           <option value="">All Statuses</option>
           <option value="TODO">To Do</option>
@@ -79,15 +427,82 @@
       <div id="task-list"></div>
       <div class="row" style="justify-content:space-between; margin-top:1rem;">
         <button class="secondary" id="prev-btn" onclick="changePage(-1)">Prev</button>
-        <span id="page-info"></span>
+        <span id="page-info" style="color:#9ca3af; font-size:0.85rem;"></span>
         <button class="secondary" id="next-btn" onclick="changePage(1)">Next</button>
       </div>
     </div>
   </div>
 
   <script>
+    /* --- Pixelated clouds moving downward --- */
+    (function () {
+      const canvas = document.getElementById("cloud-canvas");
+      const ctx = canvas.getContext("2d");
+      const PIXEL = 10; // size of each pixel block
+      let cols, rows, clouds;
+
+      const cloudShapes = [
+        ["  ###  ", " ##### ", "#######"],
+        ["   ###   ", " ####### ", "#########", " ####### "],
+        ["  ## ##  ", " ####### ", "#########"],
+        [" ### ", "#####"]
+      ];
+
+      function init() {
+        canvas.width = Math.ceil(window.innerWidth / PIXEL);
+        canvas.height = Math.ceil(window.innerHeight / PIXEL);
+        cols = canvas.width;
+        rows = canvas.height;
+        clouds = Array.from({ length: 18 }, () => ({
+          x: Math.random() * cols,
+          y: Math.random() * rows,
+          speed: 0.03 + Math.random() * 0.07,
+          shape: cloudShapes[Math.floor(Math.random() * cloudShapes.length)],
+          scale: Math.random() > 0.5 ? 2 : 1,
+          alpha: 0.04 + Math.random() * 0.08
+        }));
+      }
+
+      function draw() {
+        ctx.fillStyle = "#0b0d10";
+        ctx.fillRect(0, 0, cols, rows);
+
+        for (const c of clouds) {
+          c.y += c.speed;
+          if (c.y > rows + 6) {
+            c.y = -10;
+            c.x = Math.random() * cols;
+          }
+          ctx.fillStyle = `rgba(165, 208, 255, ${c.alpha})`;
+          for (let r = 0; r < c.shape.length; r++) {
+            for (let col = 0; col < c.shape[r].length; col++) {
+              if (c.shape[r][col] === "#") {
+                ctx.fillRect(
+                  Math.floor(c.x + col * c.scale),
+                  Math.floor(c.y + r * c.scale),
+                  c.scale,
+                  c.scale
+                );
+              }
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", init);
+      init();
+      draw();
+    })();
+
+    /* --- App Logic --- */
     let token = localStorage.getItem("token");
     let currentPage = 1;
+
+    function togglePassword() {
+      const inp = document.getElementById("auth-pass");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
 
     const api = async (url, options = {}) => {
       const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
@@ -173,7 +588,7 @@
             <button class="secondary" onclick="deleteTask(${t.id})">Delete</button>
           </div>
         </div>
-      `).join("") || "<p>No tasks yet.</p>";
+      `).join("") || "<p style='color:#6b7280;'>No tasks yet.</p>";
       document.getElementById("page-info").textContent = `Page ${page} (${data.count} total)`;
       document.getElementById("prev-btn").disabled = !data.previous;
       document.getElementById("next-btn").disabled = !data.next;

@@ -1,3 +1,6 @@
+<!-- load statics -->
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,8 +38,11 @@
     }
 
     .hero-list {
-      list-style: none;
-      margin-bottom: 1.75rem;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem; 
+    margin-bottom: 1.75rem;
     }
 
     .hero-list li {
@@ -91,6 +97,50 @@
     .btn-secondary:hover {
       background-color: #1c2024;
     }
+    /* Image Preview */
+    .preview {
+    display: flex;
+    justify-content: center;
+    padding: 0 1.5rem 5rem;
+    }
+    .preview img {
+    width: 100%;
+    max-width: 1050px;
+    border-radius: 16px;
+    border: 2px solid #a5d0ff;
+    box-shadow: 0 0 28px rgba(165, 208, 255, 0.2), 0 24px 60px rgba(0, 0, 0, 0.65);
+    display: block;
+    }
+
+    /* Text below image */
+    .tech-section {
+    text-align: center;
+    padding: 0 1.5rem 4.5rem;
+    }
+
+    .tech-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 1.25rem;
+    }
+
+    .tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 2.25rem; /* big gap between items and dashes */
+    color: #a5d0ff;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    }
+
+    .tech-sep {
+    color: rgba(165, 208, 255, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -98,9 +148,9 @@
 
   <main>
     <ul class="hero-list">
-      <li>Organize.</li>
-      <li>Prioritize.</li>
-      <li>Track.</li>
+      <li>Organize,</li>
+      <li>Prioritize,</li>
+      <li>Track,</li>
     </ul>
 
     <p class="subtitle">
@@ -112,5 +162,22 @@
       <a href="/api/docs/" class="btn btn-secondary">API Docs</a>
     </div>
   </main>
+    <section class="preview">
+        <img src="{% static 'tasks/preview.png' %}" alt="TaskFlow preview" />
+    </section>
+    <div class="tech-section">
+    <p class="tech-label">Powered with</p>
+    <div class="tech-stack">
+        <span>Django</span>
+        <span class="tech-sep">-</span>
+        <span>DRF</span>
+        <span class="tech-sep">-</span>
+        <span>PostgreSQL</span>
+        <span class="tech-sep">-</span>
+        <span>OAuth 2.0</span>
+        <span class="tech-sep">-</span>
+        <span>Swagger</span>
+    </div>
+    </div>
 </body>
 </html>
