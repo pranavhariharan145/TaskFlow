@@ -14,10 +14,25 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-
+# Updated URL's
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from rest_framework.authtoken.views import obtain_auth_token
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from tasks.views import ProjectViewSet, CategoryViewSet, TaskViewSet, RegisterView, index
+
+router = DefaultRouter()
+router.register("projects", ProjectViewSet, basename="project")
+router.register("categories", CategoryViewSet, basename="category")
+router.register("tasks", TaskViewSet, basename="task")
 
 urlpatterns = [
+    path("", index, name="home"),
     path("admin/", admin.site.urls),
+    path("api/auth/register/", RegisterView.as_view(), name="api-register"),
+    path("api/auth/token/", obtain_auth_token, name="api-token"),
+    path("api/", include(router.urls)),
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
 ]
