@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; color: #111; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    input, select, button { padding: 0.5rem; border-radius: 6px; border: 1px solid #ccc; }
+    button { cursor: pointer; background: #111; color: #fff; border: none; }
+    button.secondary { background: #eee; color: #111; }
+    .task { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #eee; }
+    .done { text-decoration: line-through; color: #888; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>TaskFlow</h1>
+
+  <!-- Auth Section -->
+  <div id="auth-view" class="card">
+    <h3>Sign In / Register</h3>
+    <div class="row">
+      <input id="auth-user" placeholder="Username" />
+      <input id="auth-pass" type="password" placeholder="Password" />
+      <button onclick="login()">Login</button>
+      <button class="secondary" onclick="register()">Register</button>
+    </div>
+    <p id="auth-error" style="color:crimson;"></p>
+  </div>
+
+  <!-- App Section -->
+  <div id="app-view" class="hidden">
+    <div class="row" style="justify-content:space-between; margin-bottom:1rem;">
+      <span>Logged in</span>
+      <div>
+        <a href="/api/docs/" target="_blank">API Docs</a>
+        <button class="secondary" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>New Project</h3>
+      <div class="row">
+        <input id="project-name" placeholder="Project name" />
+        <button onclick="createProject()">Add Project</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>New Task</h3>
+      <div class="row">
+        <input id="task-title" placeholder="Task title" style="flex:1;" />
+        <select id="task-project"></select>
+        <select id="task-priority">
+          <option value="LOW">Low</option>
+          <option value="MEDIUM" selected>Medium</option>
+          <option value="HIGH">High</option>
+        </select>
+        <button onclick="createTask()">Add Task</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h3>Tasks</h3>
+        <select id="filter-status" onchange="loadTasks(1)">
+          <option value="">All Statuses</option>
+          <option value="TODO">To Do</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="DONE">Done</option>
+        </select>
+      </div>
+      <div id="task-list"></div>
+      <div class="row" style="justify-content:space-between; margin-top:1rem;">
+        <button class="secondary" id="prev-btn" onclick="changePage(-1)">Prev</button>
+        <span id="page-info"></span>
+        <button class="secondary" id="next-btn" onclick="changePage(1)">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem("token");
+    let currentPage = 1;
+
+    const api = async (url, options = {}) => {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (token) headers["Authorization"] = `Token ${token}`;
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 204) return null;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(JSON.stringify(data));
+      return data;
+    };
+
+    const toggleViews = () => {
+      document.getElementById("auth-view").classList.toggle("hidden", !!token);
+      document.getElementById("app-view").classList.toggle("hidden", !token);
+    };
+
+    async function register() {
+      try {
+        await api("/api/auth/register/", {
+          method: "POST",
+          body: JSON.stringify({
+            username: document.getElementById("auth-user").value,
+            password: document.getElementById("auth-pass").value,
+          }),
+        });
+        await login();
+      } catch (e) { document.getElementById("auth-error").textContent = e.message; }
+    }
+
+    async function login() {
+      try {
+        const data = await api("/api/auth/token/", {
+          method: "POST",
+          body: JSON.stringify({
+            username: document.getElementById("auth-user").value,
+            password: document.getElementById("auth-pass").value,
+          }),
+        });
+        token = data.token;
+        localStorage.setItem("token", token);
+        toggleViews();
+        await Promise.all([loadProjects(), loadTasks(1)]);
+      } catch (e) { document.getElementById("auth-error").textContent = "Invalid credentials."; }
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      token = null;
+      toggleViews();
+    }
+
+    async function loadProjects() {
+      const data = await api("/api/projects/");
+      const select = document.getElementById("task-project");
+      select.innerHTML = data.results.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+    }
+
+    async function createProject() {
+      const name = document.getElementById("project-name").value.trim();
+      if (!name) return;
+      await api("/api/projects/", { method: "POST", body: JSON.stringify({ name }) });
+      document.getElementById("project-name").value = "";
+      await loadProjects();
+    }
+
+    async function loadTasks(page = 1) {
+      currentPage = page;
+      const status = document.getElementById("filter-status").value;
+      const params = new URLSearchParams({ page });
+      if (status) params.set("status", status);
+      const data = await api(`/api/tasks/?${params}`);
+      const list = document.getElementById("task-list");
+      list.innerHTML = data.results.map(t => `
+        <div class="task">
+          <div class="${t.status === 'DONE' ? 'done' : ''}">
+            <strong>${t.title}</strong>
+            <small> · ${t.project_name} · ${t.priority}</small>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="toggleDone(${t.id}, '${t.status}')">
+              ${t.status === 'DONE' ? 'Undo' : 'Done'}
+            </button>
+            <button class="secondary" onclick="deleteTask(${t.id})">Delete</button>
+          </div>
+        </div>
+      `).join("") || "<p>No tasks yet.</p>";
+      document.getElementById("page-info").textContent = `Page ${page} (${data.count} total)`;
+      document.getElementById("prev-btn").disabled = !data.previous;
+      document.getElementById("next-btn").disabled = !data.next;
+    }
+
+    async function createTask() {
+      const title = document.getElementById("task-title").value.trim();
+      const project = document.getElementById("task-project").value;
+      const priority = document.getElementById("task-priority").value;
+      if (!title || !project) return;
+      await api("/api/tasks/", { method: "POST", body: JSON.stringify({ title, project, priority }) });
+      document.getElementById("task-title").value = "";
+      await loadTasks(1);
+    }
+
+    async function toggleDone(id, currentStatus) {
+      const next = currentStatus === "DONE" ? "TODO" : "DONE";
+      await api(`/api/tasks/${id}/`, { method: "PATCH", body: JSON.stringify({ status: next }) });
+      await loadTasks(currentPage);
+    }
+
+    async function deleteTask(id) {
+      await api(`/api/tasks/${id}/`, { method: "DELETE" });
+      await loadTasks(currentPage);
+    }
+
+    function changePage(delta) { loadTasks(currentPage + delta); }
+
+    toggleViews();
+    if (token) { Promise.all([loadProjects(), loadTasks(1)]); }
+  </script>
+</body>
+</html>
