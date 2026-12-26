@@ -497,7 +497,15 @@
 
     /* --- App Logic --- */
     let token = localStorage.getItem("token");
+    let isSessionAuth = "{{ user.is_authenticated|yesno:'true,false' }}" === "true";
     let currentPage = 1;
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+      return "";
+    }
 
     function togglePassword() {
       const inp = document.getElementById("auth-pass");
@@ -505,18 +513,31 @@
     }
 
     const api = async (url, options = {}) => {
+      const method = (options.method || "GET").toUpperCase();
       const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
-      if (token) headers["Authorization"] = `Token ${token}`;
-      const res = await fetch(url, { ...options, headers });
+      if (token) {
+        headers["Authorization"] = `Token ${token}`;
+      }
+      if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+        const csrfToken = getCookie("csrftoken");
+        if (csrfToken) headers["X-CSRFToken"] = csrfToken;
+      }
+      const res = await fetch(url, {
+        ...options,
+        headers,
+        credentials: "same-origin",
+      });
       if (res.status === 204) return null;
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(JSON.stringify(data));
       return data;
     };
 
+    const isLoggedIn = () => !!token || isSessionAuth;
+
     const toggleViews = () => {
-      document.getElementById("auth-view").classList.toggle("hidden", !!token);
-      document.getElementById("app-view").classList.toggle("hidden", !token);
+      document.getElementById("auth-view").classList.toggle("hidden", isLoggedIn());
+      document.getElementById("app-view").classList.toggle("hidden", !isLoggedIn());
     };
 
     async function register() {
@@ -548,9 +569,18 @@
       } catch (e) { document.getElementById("auth-error").textContent = "Invalid credentials."; }
     }
 
-    function logout() {
+    async function logout() {
       localStorage.removeItem("token");
       token = null;
+      if (isSessionAuth) {
+        isSessionAuth = false;
+        const csrfToken = getCookie("csrftoken");
+        await fetch("/accounts/logout/", {
+          method: "POST",
+          headers: csrfToken ? { "X-CSRFToken": csrfToken } : {},
+          credentials: "same-origin",
+        }).catch(() => {});
+      }
       toggleViews();
     }
 
@@ -618,7 +648,7 @@
     function changePage(delta) { loadTasks(currentPage + delta); }
 
     toggleViews();
-    if (token) { Promise.all([loadProjects(), loadTasks(1)]); }
+    if (isLoggedIn()) { Promise.all([loadProjects(), loadTasks(1)]); }
   </script>
 </body>
 </html>
