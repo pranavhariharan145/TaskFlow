@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #111315;
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 2.5rem;
+      border-bottom: 1px solid #22262a;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .hero-list {
+      list-style: none;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-list li {
+      font-size: clamp(3rem, 9vw, 6.25rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+    }
+
+    .subtitle {
+      max-width: 560px;
+      color: #9ca3af;
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      line-height: 1.55;
+      margin-bottom: 2.25rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.9rem 1.85rem;
+      border-radius: 9999px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: #a5d0ff;
+      color: #0b1118;
+    }
+
+    .btn-primary:hover {
+      background-color: #badaff;
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: #e5e7eb;
+      border: 1px solid #30363d;
+    }
+
+    .btn-secondary:hover {
+      background-color: #1c2024;
+    }
+  </style>
+</head>
+<body>
+  <header>TaskFlow</header>
+
+  <main>
+    <ul class="hero-list">
+      <li>Organize.</li>
+      <li>Prioritize.</li>
+      <li>Track.</li>
+    </ul>
+
+    <p class="subtitle">
+      A simple, full-stack task manager with projects, priorities, and live updates.
+    </p>
+
+    <div class="actions">
+      <a href="{% url 'home' %}" class="btn btn-primary">Get Started ↗</a>
+      <a href="/api/docs/" class="btn btn-secondary">API Docs</a>
+    </div>
+  </main>
+</body>
+</html>

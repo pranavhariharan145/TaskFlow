@@ -21,6 +21,10 @@ from rest_framework.routers import DefaultRouter
 from rest_framework.authtoken.views import obtain_auth_token
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from tasks.views import ProjectViewSet, CategoryViewSet, TaskViewSet, RegisterView, index
+from tasks.views import (
+    ProjectViewSet, CategoryViewSet, TaskViewSet,
+    RegisterView, landing, index
+)
 
 router = DefaultRouter()
 router.register("projects", ProjectViewSet, basename="project")
@@ -28,7 +32,8 @@ router.register("categories", CategoryViewSet, basename="category")
 router.register("tasks", TaskViewSet, basename="task")
 
 urlpatterns = [
-    path("", index, name="home"),
+    path("", landing, name="landing"),
+    path("app/", index, name="home"),
     path("admin/", admin.site.urls),
     path("api/auth/register/", RegisterView.as_view(), name="api-register"),
     path("api/auth/token/", obtain_auth_token, name="api-token"),
@@ -37,3 +42,4 @@ urlpatterns = [
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("accounts/", include("allauth.urls")),
 ]
+

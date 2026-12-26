@@ -1,17 +1,8 @@
-from django.shortcuts import render
+from rest_framework import viewsets, generics, permissions, filters
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-
-@api_view(["GET"])
-@permission_classes([permissions.IsAuthenticated])
-def my_token(request):
-    token, _ = Token.objects.get_or_create(user=request.user)
-    return Response({"token": token.key})
-
-# Create your views here.
-
-from rest_framework import viewsets, generics, permissions, filters
+from django.shortcuts import render
 from django.shortcuts import render
 from .models import Project, Category, Task
 from .serializers import (
@@ -19,6 +10,22 @@ from .serializers import (
 )
 from .permissions import IsOwner
 
+
+# Create your views here.
+
+@api_view(["GET"])
+@permission_classes([permissions.IsAuthenticated])
+def my_token(request):
+    token, _ = Token.objects.get_or_create(user=request.user)
+    return Response({"token": token.key})
+
+
+def landing(request):
+    return render(request, "tasks/landing.html")
+
+
+def index(request):
+    return render(request, "tasks/index.html")
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
