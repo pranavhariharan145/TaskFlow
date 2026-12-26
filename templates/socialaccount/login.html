@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div style="
+  min-height: 75vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+">
+  <div style="
+    width: 100%;
+    max-width: 420px;
+    background: #111827;
+    border: 1px solid #a5d0ff;
+    border-radius: 16px;
+    padding: 2.25rem 2rem;
+    text-align: center;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    color: #f3f4f6;
+  ">
+    <!-- Google Icon -->
+    <div style="
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 1.25rem;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    ">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.88-3c-1.07.72-2.45 1.15-4.05 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+        <path fill="#FBBC05" d="M5.29 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.28a12 12 0 0 0 0 10.8l4.01-3.1z"/>
+        <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.6 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.6l4.01 3.1c.94-2.84 3.59-4.95 6.71-4.95z"/>
+      </svg>
+    </div>
+
+    <h1 style="font-size: 1.45rem; font-weight: 700; margin: 0 0 0.6rem;">
+      {% blocktrans with provider.name as provider %}Sign In Via {{ provider }}{% endblocktrans %}
+    </h1>
+
+    <p style="font-size: 0.95rem; color: #9ca3af; margin: 0 0 1.75rem; line-height: 1.5;">
+      {% blocktrans with provider.name as provider %}You are about to sign in using your {{ provider }} account to continue to TaskFlow.{% endblocktrans %}
+    </p>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" style="
+        width: 100%;
+        padding: 0.78rem 1.25rem;
+        border: none;
+        border-radius: 10px;
+        background: #a5d0ff;
+        color: #0b1220;
+        font-size: 0.98rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.15s ease;
+      " onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+        {% trans "Continue" %}
+      </button>
+    </form>
+
+    <a href="{% url 'account_login' %}" style="
+      display: inline-block;
+      margin-top: 1.25rem;
+      font-size: 0.88rem;
+      color: #9ca3af;
+      text-decoration: none;
+    ">
+      &larr; {% trans "Back to login" %}
+    </a>
+  </div>
+</div>
+{% endblock %}
