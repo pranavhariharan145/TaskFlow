@@ -3,6 +3,12 @@
 A full-stack Task Manager web application built with **Django**, **Django Rest Framework (DRF)**, **PostgreSQL**, and **vanilla JavaScript/Fetch**. TaskFlow lets users organize projects, prioritize tasks, filter by status, and sign in with either local credentials or **Google OAuth 2.0**.
 
 ---
+## Live Demo
+
+- **Web App:** [https://taskflow-3t45.onrender.com/](https://taskflow-3t45.onrender.com/)
+- **API Docs (Swagger):** [https://taskflow-3t45.onrender.com/api/docs/](https://taskflow-3t45.onrender.com/api/docs/)
+
+> **Discalimer:** Hosted on Render's free tier, so the first load may take ~30–50 seconds to wake up, Also Postgres DB is valid only for 30 days from date of Deployment.
 
 ## Features
 
@@ -57,7 +63,7 @@ taskflow/
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/pranavhariharan145/TaskFlow.git
+git clone git@github.com:pranavhariharan145/TaskFlow.git
 cd taskflow
 ```
 
